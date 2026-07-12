@@ -1,21 +1,179 @@
-MIT License
+# TheDJStudios Noncommercial Public Source License
 
-Copyright (c) 2026 TheDJStudios
+## Version 1.0
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Copyright © 2026 TheDJStudios
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Everyone is permitted to use, copy, fork, and modify the Software, subject to the terms of this License.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+By using, copying, modifying, or distributing the Software, you agree to the following terms.
+
+## 1. Definitions
+
+**“Software”** means the source code, executable code, documentation, assets, and other materials distributed with this License.
+
+**“Modified Software”** means any modification, adaptation, fork, translation, extension, or derivative work based on all or any portion of the Software.
+
+**“Combined Work”** means any application, program, library, service, package, or other work that incorporates, includes, links to, copies from, or is substantially based upon any portion of the Software.
+
+**“Source Code”** means the preferred form of the Software for reading, studying, editing, and making modifications.
+
+**“Distribute”** means to provide, publish, transmit, share, sublicense, host for download, or otherwise make a copy available to another person or organization.
+
+**“Commercial Use”** means use primarily intended for commercial advantage, revenue, monetary compensation, or financial gain.
+
+## 2. Permission
+
+Subject to this License, you may:
+
+1. Use the Software for personal, educational, experimental, charitable, or other noncommercial purposes.
+2. Copy and fork the Software.
+3. Examine and modify the Source Code.
+4. Distribute the Software, Modified Software, or a Combined Work for free.
+5. Contribute modifications back to the original project.
+
+These permissions are granted worldwide, without charge, and on a nonexclusive basis.
+
+## 3. No Sale or Commercial Distribution
+
+You may not, without prior written permission from TheDJStudios:
+
+1. Sell, rent, lease, sublicense for payment, or otherwise charge for the Software, Modified Software, or a Combined Work.
+2. Require payment, a subscription, a purchase, or other monetary compensation to access or use the Software.
+3. Include the Software in a product, package, service, or bundle that is sold or provided in exchange for monetary compensation.
+4. Use the Software primarily to provide a paid service or obtain commercial advantage.
+5. Remove the Software from public access and offer substantially the same Software commercially.
+
+Reasonable voluntary donations that do not restrict access to the Software are permitted, provided that no payment is required and no software functionality is reserved for paying users.
+
+TheDJStudios may separately grant commercial permission under different written terms.
+
+## 4. Source Code Must Remain Available
+
+Whenever you Distribute the Software, Modified Software, or a Combined Work, you must also provide the complete corresponding Source Code.
+
+The Source Code must:
+
+1. Be provided with the distributed copy or through a clearly identified, publicly accessible location.
+2. Be available without payment, registration, subscription, or special permission.
+3. Include all modifications and all files reasonably necessary to build, install, and modify the distributed version.
+4. Remain available for as long as the distributed version remains publicly available.
+5. Be provided under this same License.
+
+You may not distribute only compiled, minified, encrypted, obfuscated, or otherwise concealed code without also providing its complete readable Source Code.
+
+You may keep your modifications private while they are used privately and are not Distributed. Once you Distribute them, the Source Code requirements of this section apply.
+
+## 5. Modified and Combined Works
+
+Any Modified Software or Combined Work that contains or uses a substantial portion of the Software must be distributed under this same License.
+
+You may not impose additional terms that:
+
+1. Prevent recipients from viewing, copying, modifying, or redistributing the Source Code under this License.
+2. Permit commercial use prohibited by this License.
+3. Allow the corresponding Source Code to remain private when the work is Distributed.
+4. Remove or weaken the attribution requirements of this License.
+
+This requirement applies even when the Software has been renamed, reorganized, translated into another programming language, incorporated into another repository, or distributed as part of a larger program.
+
+Independent portions of a larger work that do not contain, derive from, link to, or rely upon the Software are not automatically covered by this License.
+
+## 6. Attribution
+
+Every copy, fork, modification, and distribution of the Software must include clear and reasonably prominent credit to TheDJStudios.
+
+At minimum, you must:
+
+1. Preserve all existing copyright, authorship, attribution, and license notices.
+2. Include an unmodified copy of this License.
+3. Include the following notice in a reasonably prominent location within the Source Code and accompanying documentation:
+
+> Contains software originally created by TheDJStudios.
+
+4. Clearly identify any files or portions you modified.
+5. State that your version is unofficial and modified, unless it is distributed or approved by TheDJStudios.
+
+When the distributed program has an About page, credits screen, acknowledgements page, command-line credits output, or comparable location, the following credit must also appear there:
+
+> Original software by TheDJStudios.
+
+Attribution may not falsely suggest that TheDJStudios created, sponsors, endorses, or approves a modification or distribution.
+
+## 7. License Notice in Source Files
+
+Where reasonably practical, source files containing substantial portions of the Software must include a notice substantially similar to:
+
+```
+This file contains code originally created by TheDJStudios.
+Licensed under the TheDJStudios Noncommercial Public Source License 1.0.
+See the LICENSE file for complete terms.
+```
+
+Minor files, generated files, configuration files, and files where such a notice is technically impractical may instead rely on a prominent repository-wide notice.
+
+## 8. No Trademark Permission
+
+This License does not grant permission to use the names, logos, trademarks, branding, or visual identity of TheDJStudios except as necessary to provide the required attribution.
+
+You may not name a modified version in a way that falsely implies it is an official TheDJStudios release.
+
+## 9. Contributions
+
+Unless explicitly stated otherwise in writing, any contribution intentionally submitted to TheDJStudios for inclusion in the Software may be distributed by TheDJStudios under this License and under any other license selected by TheDJStudios.
+
+Contributors retain copyright in their original contributions.
+
+## 10. Termination
+
+Your rights under this License terminate automatically if you violate any term of this License.
+
+Your rights will be automatically reinstated if:
+
+1. You correct the violation within thirty days after discovering it or receiving notice of it; and
+2. It is your first violation of this License.
+
+For any later violation, reinstatement requires written permission from TheDJStudios.
+
+Termination does not affect the rights of recipients who received compliant copies from you before termination.
+
+## 11. No Warranty
+
+THE SOFTWARE IS PROVIDED “AS IS,” WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+
+THE ENTIRE RISK ARISING FROM USE OR DISTRIBUTION OF THE SOFTWARE REMAINS WITH YOU.
+
+## 12. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THEDJSTUDIOS AND THE SOFTWARE’S CONTRIBUTORS WILL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, LOSS, OR OTHER LIABILITY ARISING FROM OR RELATED TO THE SOFTWARE OR ITS USE, MODIFICATION, OR DISTRIBUTION.
+
+## 13. Severability
+
+If any provision of this License is found unenforceable, that provision will be interpreted as narrowly as necessary to make it enforceable. If that is not possible, it will be removed without affecting the remaining provisions.
+
+## 14. Entire License
+
+This License represents the complete permission granted by TheDJStudios for the Software.
+
+Any commercial use, closed-source distribution, alternative licensing, or exception requires separate written permission from TheDJStudios.
+
+---
+
+To apply this License:
+
+1. Place this text in a file named `LICENSE`.
+
+2. Add the following notice near the top of the project’s README:
+
+   ```
+   Copyright © 2026 TheDJStudios
+   Licensed under the TheDJStudios Noncommercial Public Source License 1.0.
+   Commercial use, paid distribution, and closed-source distribution are prohibited.
+   ```
+
+3. Add the following notice to important source files where reasonably practical:
+
+   ```
+   Copyright © 2026 TheDJStudios
+   Licensed under the TheDJStudios Noncommercial Public Source License 1.0.
+   ```
