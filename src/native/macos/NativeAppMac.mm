@@ -664,7 +664,7 @@ struct EditorTabState {
     view.translatesAutoresizingMaskIntoConstraints = NO;
 
     NSTextField* title = Label(@"fourIDEas", 36, NSFontWeightBold, ThemeText());
-    NSTextField* subtitle = Label(@"Native C++ IDE for serious project work", 15, NSFontWeightRegular, ThemeSubtle());
+    NSTextField* subtitle = Label(@"Project workspace for building, running, and shipping code", 15, NSFontWeightRegular, ThemeSubtle());
     NSButton* open = Button(@"Open Project", self, @selector(openProject:));
     NSButton* create = Button(@"Create Project", self, @selector(newProjectWizard:));
     NSButton* clone = Button(@"Clone Repository", self, @selector(cloneRepository:));
@@ -1225,7 +1225,7 @@ struct EditorTabState {
     textView.drawsBackground = YES;
     textView.editable = YES;
     textView.selectable = YES;
-    textView.richText = NO;
+    textView.richText = YES;
     textView.importsGraphics = NO;
     textView.allowsUndo = YES;
     textView.usesFindPanel = YES;
@@ -1319,6 +1319,42 @@ struct EditorTabState {
     }
 }
 
+- (BOOL)textView:(NSTextView*)textView shouldChangeTextInRange:(NSRange)affectedCharRange replacementString:(NSString*)replacementString {
+    if (![replacementString isEqualToString:@"\n"]) {
+        return YES;
+    }
+
+    NSString* text = textView.string ? textView.string : @"";
+    if (affectedCharRange.location > text.length) {
+        return YES;
+    }
+
+    NSRange lineRange = [text lineRangeForRange:NSMakeRange(affectedCharRange.location, 0)];
+    NSString* line = [text substringWithRange:NSMakeRange(lineRange.location, affectedCharRange.location - lineRange.location)];
+    NSMutableString* indent = [NSMutableString string];
+    for (NSUInteger i = 0; i < line.length; ++i) {
+        unichar ch = [line characterAtIndex:i];
+        if (ch == ' ' || ch == '\t') {
+            [indent appendFormat:@"%C", ch];
+        } else {
+            break;
+        }
+    }
+
+    NSString* trimmed = [line stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+    if ([trimmed hasSuffix:@":"] || [trimmed hasSuffix:@"{"] || [trimmed hasSuffix:@"["] || [trimmed hasSuffix:@"("]) {
+        if (_settings.editor.insertSpaces) {
+            [indent appendString:[@"" stringByPaddingToLength:static_cast<NSUInteger>(_settings.editor.tabWidth) withString:@" " startingAtIndex:0]];
+        } else {
+            [indent appendString:@"\t"];
+        }
+    }
+
+    NSString* insertion = [@"\n" stringByAppendingString:indent];
+    [textView insertText:insertion replacementRange:affectedCharRange];
+    return NO;
+}
+
 - (void)textViewDidChangeSelection:(NSNotification*)notification {
     [self updateCursorStatus:notification.object];
 }
@@ -1385,9 +1421,13 @@ struct EditorTabState {
         return;
     }
     fourideas::core::PythonEnvironment environment = fourideas::core::discover_python_environment(_projectRoot);
-    [self appendRun:"$ " + environment.pythonExecutable + " " + tab->path.string() + "\n"];
-    fourideas::core::ProcessResult result = fourideas::core::run_python_file(environment, tab->path);
-    [self appendRun:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    std::filesystem::path file = tab->path;
+    [self appendRun:"$ " + environment.pythonExecutable + " " + file.string() + "\n"];
+    FourIdeasController* controller = self;
+    std::thread([controller, environment, file]() {
+        fourideas::core::ProcessResult result = fourideas::core::run_python_file(environment, file);
+        [controller appendRunOnMain:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    }).detach();
 }
 
 - (void)buildProject:(id)sender {
@@ -1407,22 +1447,37 @@ struct EditorTabState {
     std::string config = ToStdString(_buildConfigPopup.titleOfSelectedItem);
     std::filesystem::path buildDir = _projectRoot / "build" / (config == "Release" ? "release" : "debug");
     std::filesystem::create_directories(buildDir);
+    std::filesystem::path projectRoot = _projectRoot;
+    std::filesystem::path cmakePath = cmake.path;
     [self appendBuild:"Configuring CMake in " + buildDir.string() + "\n"];
-    fourideas::core::ProcessResult configure = fourideas::core::run_command_in_directory(
-        fourideas::core::shell_quote(cmake.path) + " -S " + fourideas::core::shell_quote(_projectRoot) +
-            " -B " + fourideas::core::shell_quote(buildDir) + " -DCMAKE_BUILD_TYPE=" + config,
-        _projectRoot);
-    [self appendBuild:configure.output];
-    if (configure.exitCode != 0) {
-        [self updateDiagnosticsFromOutput:configure.output];
-        return;
-    }
-    [self appendBuild:"Building...\n"];
-    fourideas::core::ProcessResult build = fourideas::core::run_command_in_directory(
-        fourideas::core::shell_quote(cmake.path) + " --build " + fourideas::core::shell_quote(buildDir),
-        _projectRoot);
-    [self appendBuild:build.output + "\n(exit " + std::to_string(build.exitCode) + ")\n"];
-    [self updateDiagnosticsFromOutput:build.output];
+    ApplyButtonState(_buildButton, ComponentState::Running);
+    FourIdeasController* controller = self;
+    std::thread([controller, projectRoot, cmakePath, buildDir, config]() {
+        fourideas::core::ProcessResult configure = fourideas::core::run_command_in_directory(
+            fourideas::core::shell_quote(cmakePath) + " -S " + fourideas::core::shell_quote(projectRoot) +
+                " -B " + fourideas::core::shell_quote(buildDir) + " -DCMAKE_BUILD_TYPE=" + config,
+            projectRoot);
+        [controller appendBuildOnMain:configure.output];
+        if (configure.exitCode != 0) {
+            std::string output = configure.output;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [controller updateDiagnosticsFromOutput:output];
+                ApplyButtonState(controller->_buildButton, ComponentState::Failed);
+            });
+            return;
+        }
+        [controller appendBuildOnMain:"Building...\n"];
+        fourideas::core::ProcessResult build = fourideas::core::run_command_in_directory(
+            fourideas::core::shell_quote(cmakePath) + " --build " + fourideas::core::shell_quote(buildDir),
+            projectRoot);
+        [controller appendBuildOnMain:build.output + "\n(exit " + std::to_string(build.exitCode) + ")\n"];
+        std::string output = build.output;
+        int exitCode = build.exitCode;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [controller updateDiagnosticsFromOutput:output];
+            ApplyButtonState(controller->_buildButton, exitCode == 0 ? ComponentState::Success : ComponentState::Failed);
+        });
+    }).detach();
 }
 
 - (void)updateDiagnosticsFromOutput:(const std::string&)output {
@@ -1479,6 +1534,34 @@ struct EditorTabState {
 - (void)appendRun:(const std::string&)text { [self appendText:_runOutput text:now_prefix() + text]; }
 - (void)appendTerminal:(const std::string&)text { [self appendText:_terminalView text:strip_ansi_sequences(text)]; }
 - (void)appendPackages:(const std::string&)text { [self appendText:_packagesOutput text:now_prefix() + text]; }
+
+- (void)appendOutputOnMain:(const std::string&)text {
+    std::string copy = text;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self appendOutput:copy];
+    });
+}
+
+- (void)appendBuildOnMain:(const std::string&)text {
+    std::string copy = text;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self appendBuild:copy];
+    });
+}
+
+- (void)appendRunOnMain:(const std::string&)text {
+    std::string copy = text;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self appendRun:copy];
+    });
+}
+
+- (void)appendPackagesOnMain:(const std::string&)text {
+    std::string copy = text;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self appendPackages:copy];
+    });
+}
 
 - (void)activityButtonPressed:(id)sender {
     NSButton* button = sender;
@@ -1858,32 +1941,57 @@ struct EditorTabState {
 
 - (void)installPackage:(id)sender {
     fourideas::core::PythonEnvironment environment = fourideas::core::discover_python_environment(_projectRoot);
-    fourideas::core::ProcessResult result = fourideas::core::install_package(environment, [self selectedRepository], ToStdString(_packageField.stringValue));
-    [self appendPackages:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    PackageRepository repository = [self selectedRepository];
+    std::string packageName = ToStdString(_packageField.stringValue);
+    [self appendPackages:"Installing " + packageName + "...\n"];
+    FourIdeasController* controller = self;
+    std::thread([controller, environment, repository, packageName]() {
+        fourideas::core::ProcessResult result = fourideas::core::install_package(environment, repository, packageName);
+        [controller appendPackagesOnMain:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    }).detach();
 }
 
 - (void)uninstallPackage:(id)sender {
     fourideas::core::PythonEnvironment environment = fourideas::core::discover_python_environment(_projectRoot);
-    fourideas::core::ProcessResult result = fourideas::core::uninstall_package(environment, ToStdString(_packageField.stringValue));
-    [self appendPackages:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    std::string packageName = ToStdString(_packageField.stringValue);
+    [self appendPackages:"Uninstalling " + packageName + "...\n"];
+    FourIdeasController* controller = self;
+    std::thread([controller, environment, packageName]() {
+        fourideas::core::ProcessResult result = fourideas::core::uninstall_package(environment, packageName);
+        [controller appendPackagesOnMain:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    }).detach();
 }
 
 - (void)upgradePackage:(id)sender {
     fourideas::core::PythonEnvironment environment = fourideas::core::discover_python_environment(_projectRoot);
-    fourideas::core::ProcessResult result = fourideas::core::upgrade_package(environment, [self selectedRepository], ToStdString(_packageField.stringValue));
-    [self appendPackages:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    PackageRepository repository = [self selectedRepository];
+    std::string packageName = ToStdString(_packageField.stringValue);
+    [self appendPackages:"Upgrading " + packageName + "...\n"];
+    FourIdeasController* controller = self;
+    std::thread([controller, environment, repository, packageName]() {
+        fourideas::core::ProcessResult result = fourideas::core::upgrade_package(environment, repository, packageName);
+        [controller appendPackagesOnMain:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    }).detach();
 }
 
 - (void)showPackageDetails:(id)sender {
     fourideas::core::PythonEnvironment environment = fourideas::core::discover_python_environment(_projectRoot);
-    fourideas::core::ProcessResult result = fourideas::core::show_package_details(environment, ToStdString(_packageField.stringValue));
-    [self appendPackages:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    std::string packageName = ToStdString(_packageField.stringValue);
+    FourIdeasController* controller = self;
+    std::thread([controller, environment, packageName]() {
+        fourideas::core::ProcessResult result = fourideas::core::show_package_details(environment, packageName);
+        [controller appendPackagesOnMain:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    }).detach();
 }
 
 - (void)listInstalledPackages:(id)sender {
     fourideas::core::PythonEnvironment environment = fourideas::core::discover_python_environment(_projectRoot);
-    fourideas::core::ProcessResult result = fourideas::core::list_installed_packages(environment);
-    [self appendPackages:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    [self appendPackages:"Refreshing installed packages...\n"];
+    FourIdeasController* controller = self;
+    std::thread([controller, environment]() {
+        fourideas::core::ProcessResult result = fourideas::core::list_installed_packages(environment);
+        [controller appendPackagesOnMain:result.output + "\n(exit " + std::to_string(result.exitCode) + ")\n"];
+    }).detach();
 }
 
 - (void)addPluginTemplate:(id)sender {

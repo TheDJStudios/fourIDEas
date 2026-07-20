@@ -118,6 +118,21 @@ add_executable(fourideas
 
 target_link_libraries(fourideas PRIVATE fourideas_native)
 
+enable_testing()
+
+add_executable(fourideas_basic_tests
+    tests/basic_tests.cpp
+)
+
+target_link_libraries(fourideas_basic_tests
+    PRIVATE
+        fourideas_app
+        fourideas_core
+        fourideas_ui
+)
+
+add_test(NAME fourideas_basic_tests COMMAND fourideas_basic_tests)
+
 if(APPLE)
     set_target_properties(fourideas PROPERTIES
         MACOSX_BUNDLE TRUE

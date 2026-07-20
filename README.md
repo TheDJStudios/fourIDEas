@@ -1,6 +1,6 @@
 # fourIDEas
 
-fourIDEas is a native C++ IDE project by TheDJStudios. Its direction is a serious project-based IDE with the density and workflow quality of tools like JetBrains IDEs and Cursor, while staying its own product and keeping shared logic independent from AppKit, Win32, and X11.
+fourIDEas is a native project-based IDE by TheDJStudios. Its direction is a serious workspace with the density and workflow quality of tools like JetBrains IDEs and Cursor, while staying its own product and keeping shared logic independent from AppKit, Win32, and X11.
 
 ## Current Feature List
 
@@ -21,6 +21,8 @@ fourIDEas is a native C++ IDE project by TheDJStudios. Its direction is a seriou
 - Persistent application settings in JSON.
 - Project run configuration file at `.fourideas/project.json`.
 - Platform-correct app data paths through the `AppPaths` service.
+- Shared design-system tokens in `src/ui`.
+- Basic test target for non-GUI services.
 
 ## Screenshots
 
@@ -91,6 +93,16 @@ Shared code lives in feature targets:
 - `fourideas_native`: platform windowing and native UI
 
 The macOS UI is implemented with AppKit first. Windows and Linux keep native entry points and should grow toward feature parity behind the same shared interfaces.
+
+See also:
+
+- [Design system](docs/design-system.md)
+- [UI system](docs/ui-system.md)
+- [Platform abstraction](docs/platform-abstraction.md)
+- [Terminal](docs/terminal.md)
+- [Settings](docs/settings.md)
+- [Testing](docs/testing.md)
+- [Building](docs/building.md)
 
 ## Current Windows/Linux Status
 
